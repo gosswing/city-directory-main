@@ -1,0 +1,63 @@
+{
+  "summary": "Phase 2 backend testing — 29 new tests written in /app/backend/tests/test_phase2_api.py covering object-storage uploads, business owner auth, owner self-service listings, admin-vs-owner authorization boundary, and Stripe checkout via emergentintegrations. ALL 29 phase 2 tests PASS (100%). Combined full suite (Phase 1 + Phase 2) = 71/71 PASS (100%). Iteration 1's previously failing multi-word search test (mobile repair) now also passes — main agent fixed it. Real Stripe test session creation verified end-to-end: cs_test_... session id returned, amount_total=9900 (AED 99), metadata correctly attached, payment_transactions row persisted, status endpoint returns 'open/unpaid' without crashing.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {
+        "endpoint": "POST /api/webhook/stripe",
+        "issue": "Webhook returns 200 with body {ok:false} on invalid signature instead of a 4xx. Spec accepts this ('returns 200 even on invalid signature') so test passes, but a strict Stripe webhook should return 400 for invalid sig to prevent log noise / replay attempts."
+      },
+      {
+        "endpoint": "POST /api/payments/checkout/session",
+        "issue": "Invalid 'plan' value (e.g. 'gold') is rejected by Pydantic Literal as 422, not 400 as listed in the spec. Test accepts both. If spec requires 400, convert Literal validation to a manual `if plan not in PLAN_PRICES: raise HTTPException(400, ...)` BEFORE the Pydantic Literal."
+      },
+      {
+        "endpoint": "POST /api/business/register",
+        "issue": "Password length is checked AFTER the duplicate-email check, so a duplicate-email+short-password request returns 'email exists' even when the short password should fail first. Cosmetic — order of validation."
+      },
+      {
+        "endpoint": "POST /api/business/register",
+        "issue": "Always returns the new owner's JWT in the body. Frontend stores it in localStorage as 'alain_owner_token'. No httpOnly cookie is set (admin login sets one). Acceptable since frontend uses Bearer header but inconsistent with admin auth pattern."
+      },
+      {
+        "endpoint": "POST /api/listings/submit",
+        "issue": "Public submission previously accepted arbitrary plan/status — now correctly forced to plan='free', status='pending' (verified). Good fix from iteration 1 feedback."
+      }
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_phase2_api.py",
+    "/app/backend/tests/test_directory_api.py",
+    "/app/test_reports/pytest/phase2_results.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(optional) Return 400 instead of 422 for invalid `plan` in /payments/checkout/session if exact spec compliance is desired.",
+    "(optional) Return 400 from /webhook/stripe on invalid signature.",
+    "(optional) Validate password length BEFORE the duplicate-email check in /business/register.",
+    "(optional) Add an admin/owner endpoint or DB job to clean up test users / pending transactions — current test cleanup deletes TEST_PHASE2_* listings only (no admin endpoint exists for business_users or payment_transactions)."
+  ],
+  "critical_code_review_comments": [
+    "OwnerListingUpdate uses model_config = ConfigDict(extra='ignore') to silently drop status/plan — correctly enforces owner-can-only-edit-safe-fields. Verified by sending status='approved'+plan='featured' which remained pending/free.",
+    "create_owner_token role='owner' + get_current_admin role check rejects owner tokens for admin endpoints (verified 401/403 on PATCH/DELETE/admin/listings with owner Bearer). Good role separation.",
+    "Owner JWT lifetime is 7 days vs admin 12h — fine, but no refresh endpoint. MVP-acceptable.",
+    "Stripe integration uses emergentintegrations.payments.stripe.checkout.StripeCheckout (per spec). Real Stripe session is created (cs_test_*); webhook_url is auto-derived from request.base_url which currently resolves to internal cluster host (http://aain-guide.cluster-5.preview.emergentcf.cloud/api/webhook/stripe) — Stripe will NOT be able to reach this internal host. Stripe webhook delivery from production would need the public preview URL. Currently the system relies on the polling-based GET /payments/checkout/status to apply the upgrade on the next status check, which is implemented (_apply_paid_upgrade is idempotent and called from the status endpoint when payment_status=='paid'). So payment activation still works without webhook delivery, but the webhook will silently fail in real life.",
+    "PUT /api/uploads/image relies on EMERGENT_LLM_KEY for storage init — single point of failure. Init result is cached in process global _storage_key; if storage is rotated, the 403-retry-once logic handles it. Good.",
+    "MAX_UPLOAD_BYTES=5MB enforced AFTER full file.read() — for very large bodies this still buffers entire content in memory before rejecting. Consider streaming check / Content-Length header pre-check. Not blocking for MVP.",
+    "GET /api/files/{path:path} fetches the file content from storage on EVERY request (no proxy CDN). Cache-Control: max-age=86400 mitigates downstream but the backend itself is the bottleneck. Acceptable for MVP.",
+    "/business/me does not include password_hash (find_one excludes it) — good.",
+    "No rate-limiting on /business/login or /business/register — brute force / mass registration possible. Not in spec but flagging.",
+    "payment_transactions never indexed on session_id — added create_index on owner_id but not on session_id which is the lookup key in _apply_paid_upgrade and get_checkout_status. Add: db.payment_transactions.create_index('session_id', unique=True)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_phase2_api.py (new, 29 tests)"
+  ],
+  "success_rate": {"backend": "100% (71/71 combined; 29/29 phase 2)", "frontend": "n/a (backend-only scope)"},
+  "test_credentials": "Admin: admin@alain-directory.ae / AlAin@2026 (verified). Owner accounts: created at runtime per test session with TEST_PHASE2_<uuid>@example.com / test1234.",
+  "seed_data_creation": "Each test session creates 2 business owners (TEST_PHASE2_*@example.com), one owned listing via /listings/submit, one public-submitted listing, and one real Stripe test checkout session (cs_test_*). TestZCleanup deletes TEST_PHASE2_* listings via admin. business_users docs and payment_transactions docs remain in DB (no admin cleanup endpoint exists) — safe because all have TEST_PHASE2_ prefix. To wipe: db.business_users.delete_many({'email':{'$regex':'^test_phase2_'}}); db.payment_transactions.delete_many({'owner_email':{'$regex':'^test_phase2_'}}); db.listings.delete_many({'name':{'$regex':'^TEST_PHASE2_'}}).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run both files: pytest /app/backend/tests/ -v (71 tests, ~7s with pytest-xdist). Phase 2 file uses pytest fixtures (owner_token, owner2_token, owned_listing_id) so it's xdist-safe (earlier version that used class attributes failed under parallel workers — fixed). For Stripe: emergentintegrations creates REAL cs_test_ sessions against Stripe API; do not assert payment_status=='paid' (won't be paid because we don't go through Stripe UI). Webhook test sends fake payload + bad signature and just asserts 200 (graceful handling). If you need to test the paid path end-to-end, use the Stripe CLI or simulate via direct DB update of payment_transactions and then GET /payments/checkout/status/{sid}.",
+  "rca of the issue": "N/A — no functional issues found. Initial 4-test failure was a test-harness bug (cross-class state stored as class attribute does not survive pytest-xdist worker boundaries). Fixed by introducing a session-scoped `owned_listing_id` pytest fixture that each worker can request independently."
+}

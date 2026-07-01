@@ -1,0 +1,46 @@
+{
+  "summary": "Executed comprehensive backend pytest suite (42 tests) against Al Ain Visual Directory API. 41/42 PASSED (97.6%). All public read endpoints, admin auth + CRUD, public submission moderation flow (pending -> approved -> appears in public listings), reviews aggregation, contact form, search suggest, tags aggregation, and 13-category seed all verified working. One legitimate functional bug found: multi-word search query (e.g. 'mobile repair') returns 0 results because backend uses raw regex on entire phrase instead of tokenized AND across fields.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/listings?q=mobile%20repair",
+        "issue": "Multi-word search returns 0 results. Spec requires 'mobile repair' to return the Mobile Shop (Mobile Care Center which has tags ['mobile','repair']). Root cause: server.py line ~377 uses {'$regex': q, '$options': 'i'} which treats the full string 'mobile repair' as one regex substring. Since no single field contains the literal phrase 'mobile repair', nothing matches. Single-word queries ('mobile' -> 1 result, 'repair' -> 2 results) work. Fix: split q into tokens and build an $and array of $or token-regex matches across the searchable fields, OR build a single regex with .* between tokens, OR use Mongo $text index.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "POST /api/reviews",
+        "issue": "Listing seed_data.py ships with hard-coded review_count/rating values (e.g. Jebel Hafeet has review_count=1240). On the first real review post the backend recomputes rating/review_count from the actual reviews collection (which starts at 1), so the displayed counts collapse from 1240 -> 1. Functionally correct (aggregation works) but UX-wise the seed numbers are decorative and will reset the moment any user reviews. Consider either (a) seeding matching review docs, or (b) preserving seed counts by adding to them instead of fully overwriting."
+      }
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_directory_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Fix multi-word search in GET /api/listings. Tokenize q on whitespace and require all tokens to match (each token can match any searchable field). Verify with: q='mobile repair' -> Mobile Care Center; q='flat for rent' (already works because phrase exists in name); q='Jebel Hafeet' (works)."
+  ],
+  "critical_code_review_comments": [
+    "server.py search builds one $or with raw regex => poor relevance for multi-word queries (HIGH).",
+    "Public POST /api/listings/submit accepts arbitrary 'plan' field via ListingCreate; even though status is forced to 'pending', a submitter can set plan='featured' which will become visible/featured the moment an admin approves it without editing. Suggest forcing plan='free' on public submission path.",
+    "POST /api/reviews has no rate-limit, no captcha, no listing existence check. A review can be posted with a non-existent listing_id (it inserts and the aggregation just doesn't match any listing). Suggest 404 if listing not found.",
+    "GET /api/reviews has no upper bound on listing_id input -> fine, but missing pagination on .to_list(200).",
+    "seed_data.review_count values up to 1240 are decorative and get reset on first real review (see minor issue).",
+    "Listing model defaults status='approved'; ListingCreate inherits this via ListingCreate model. Admin POST /api/listings explicitly sets status='approved' which is fine. Public submit forces 'pending' which is fine. Just noting the default isn't safety-critical.",
+    "JWT secret is loaded fine but token expiry is fixed at 12h with no refresh endpoint — acceptable for MVP.",
+    "CORS allow_origins=['*'] with allow_credentials=True — flagged as MVP scope-out per request instructions, NOT counted as bug."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_directory_api.py"
+  ],
+  "success_rate": {"backend": "97.6%", "frontend": "n/a"},
+  "test_credentials": "admin@alain-directory.ae / AlAin@2026 (verified working via POST /api/auth/login)",
+  "seed_data_creation": "Tests create TEST_-prefixed listings/contact/reviews as part of CRUD verification. The admin-CRUD flow cleans up its own created listings via DELETE. A few TEST_ pending submissions remain in DB (intentional, used by test_admin_pending_listings) — main agent can ignore or run a quick cleanup: db.listings.delete_many({'name': {'$regex': '^TEST_'}}); db.contact_messages.delete_many({'name': {'$regex': '^TEST_'}}); db.reviews.delete_many({'author': 'TEST_Reviewer'}).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Test file: /app/backend/tests/test_directory_api.py uses pytest-xdist, runs in ~4s, 42 tests. Re-run after multi-word search fix: pytest /app/backend/tests/test_directory_api.py -v. Specifically re-check TestPublicListings::test_search_queries[mobile repair-1-mobile] and test_biryani_returns_two (which currently passes because the phrase 'biryani' is a single token). Add tokenized search test cases once fix is in.",
+  "rca of the issue": "RCA: backend/server.py get_listings() builds {'$regex': q, '$options': 'i'} where q is the raw user query. MongoDB regex treats the entire string as one pattern, so 'mobile repair' only matches fields containing the literal substring 'mobile repair'. The Mobile Care Center document has 'mobile' in name and 'repair' in tags but no single field contains 'mobile repair'. Reproduction: curl 'BASE/api/listings?q=mobile%20repair' -> []. Fix sketch (server.py around line 376): tokens=[t for t in q.split() if t]; filt['$and']=[{'$or':[{f:{'$regex':t,'$options':'i'}} for f in SEARCH_FIELDS]} for t in tokens]. Replaces the single $or regex match."
+}

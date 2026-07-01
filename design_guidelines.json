@@ -1,0 +1,119 @@
+{
+  "project_name": "Al Ain Visual Directory",
+  "theme": "light",
+  "archetype": "1 (Organic & Earthy)",
+  "vibe": "Premium, clean, modern visual city-guide, trustworthy, local pride, warm desert tones mixed with lush green.",
+  "colors": {
+    "background": "#FCFBF8",
+    "surface": "#FFFFFF",
+    "surface_muted": "#F3F0EA",
+    "primary": "#1E3F20",
+    "secondary": "#C5A880",
+    "premium_gold": "#D4AF37",
+    "text_primary": "#1A1A1A",
+    "text_secondary": "#5C5C5C",
+    "border": "#E8E4DB",
+    "success": "#2D6A4F",
+    "error": "#D90429"
+  },
+  "typography": {
+    "heading_font": "Outfit, sans-serif",
+    "body_font": "DM Sans, sans-serif",
+    "rules": [
+      "Use Outfit for all headings (H1-H6) with tight letter spacing (tracking-tight).",
+      "Use DM Sans for body text for optimal readability.",
+      "Never use Inter for headings.",
+      "Premium badges should use uppercase, tiny size, wide spacing (tracking-[0.2em])."
+    ]
+  },
+  "layout_and_spacing": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "generous_padding": "Use p-6, p-8, or p-12 for card interiors and section padding to create breathing room.",
+    "border_radius": "rounded-2xl or rounded-3xl for cards and images. Soft and approachable.",
+    "bento_grid": "Use asymmetrical bento grids for the 'Popular Categories' and 'Top Places' sections (e.g., col-span-2 row-span-2 for featured, col-span-1 for standard)."
+  },
+  "components": {
+    "cards": "Clean surface (#FFFFFF) with subtle shadow-sm, rounded-2xl, and 1px border (#E8E4DB). On hover: -translate-y-1, shadow-lg.",
+    "premium_cards": "Add a subtle gold border (border-[#D4AF37]/50) and a 'Premium' badge. The badge should have bg-[#D4AF37]/10 and text-[#D4AF37].",
+    "search_bar": "Massive, centered in hero. Glassmorphism effect (backdrop-blur-xl bg-white/80) with soft shadow. Must include category dropdown and location icon.",
+    "buttons": "Primary buttons: bg-[#1E3F20] text-white rounded-full px-6 py-3 hover:bg-[#152e17] transition-all. Premium buttons: bg-[#D4AF37] text-white.",
+    "badges": "Use pill shapes (rounded-full) for categories, tags, and status."
+  },
+  "icons_and_assets": {
+    "library": "lucide-react",
+    "rules": "Use for UI elements, navigation, and contact icons (phone, whatsapp, map-pin)."
+  },
+  "media": {
+    "hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1568241360857-e23e825c4e08?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwyfHxBbCUyMEFpbiUyMFVBRSUyMG9hc2lzJTIwZGVzZXJ0JTIwbGFuZHNjYXBlJTIwY2l0eXxlbnwwfHx8fDE3ODI4MjIwNTh8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Al Ain Oasis aerial view - Use as main hero background with a bg-black/40 overlay."
+      }
+    ],
+    "food_and_restaurants": [
+      {
+        "url": "https://images.unsplash.com/photo-1781334266250-a7e72fdf539f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxtaWRkbGUlMjBlYXN0ZXJuJTIwZm9vZCUyMHNoYXdhcm1hJTIwbWFuZGklMjBiaXJ5YW5pfGVufDB8fHx8MTc4MjgyMjA1OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Middle eastern mandi/roasted chicken - Use for popular food searches or restaurant placeholders."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1771285119318-b342c3ecc51c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHxtaWRkbGUlMjBlYXN0ZXJuJTIwZm9vZCUyMHNoYXdhcm1hJTIwbWFuZGklMjBiaXJ5YW5pfGVufDB8fHx8MTc4MjgyMjA1OHww&ixlib=rb-4.1.0&q=85",
+        "description": "Grilled meats platter - Use for restaurant gallery placeholders."
+      }
+    ],
+    "real_estate": [
+      {
+        "url": "https://images.unsplash.com/photo-1743819455744-05417bf55cea?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjByZWFsJTIwZXN0YXRlJTIwdmlsbGElMjBVQUV8ZW58MHx8fHwxNzgyODIyMDU4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Luxurious villa - Use for real estate listings highlights."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1704986304051-868895e3b7f3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NjV8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjByZWFsJTIwZXN0YXRlJTIwdmlsbGElMjBVQUV8ZW58MHx8fHwxNzgyODIyMDU4fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern white building - Use for real estate section."
+      }
+    ]
+  },
+  "pages_and_features": {
+    "Home": {
+      "hero": "Large hero section with Oasis image, bg-black/40 overlay. H1: 'Discover Al Ain Like Never Before' (Outfit font, text-5xl+). Prominent glassmorphism search bar in center.",
+      "categories": "Bento grid of visual cards for categories (Places, Restaurants, Real Estate, etc.).",
+      "featured_premium": "Horizontal scroll or grid of premium business listings. Priority placement. Badges visible.",
+      "sections": "Top Places, Popular Food Searches, Real Estate Highlights, Offers, Recently Added."
+    },
+    "Search_Results": {
+      "layout": "Sidebar for filters (category, location, rating, open now, price, premium). Main content area with a grid of results. Sorting dropdown at top.",
+      "cards": "Visual cards with photo, name, category, rating, and call/direction actions."
+    },
+    "Category_Pages": {
+      "layout": "Specific to category. E.g., Real Estate will show beds/baths/sqft, whereas Restaurants will show cuisine/price range."
+    },
+    "Details_Pages": {
+      "header": "Cover photo with business logo overlaid. Premium badge if applicable.",
+      "content": "Description, contact info (Call, WhatsApp, Maps directions), opening hours, services/products/menu.",
+      "gallery": "Photo gallery grid. Click to open lightbox.",
+      "sidebar": "Action buttons, nearby recommendations."
+    },
+    "Business_Submission": {
+      "layout": "Clean multi-step form or long scrolling form with clear sections. Plan selection cards (Free, Premium, Featured) matching the Pricing page."
+    },
+    "Admin_Dashboard": {
+      "layout": "Sidebar navigation, clean table views (Shadcn tables) for approval queue, listings management, categories/tags management. Use 'Control Room' grid style."
+    }
+  },
+  "technical_rules": [
+    "All interactive elements MUST include a 'data-testid' attribute (e.g., data-testid='search-button', data-testid='category-card-restaurant').",
+    "Use Shadcn UI components for complex interactions (Dialogs, Select, Tabs, Forms).",
+    "Use standard HTML/Tailwind for creative marketing layouts (Hero, Bento Grids).",
+    "Ensure contrast ratios meet APCA/WCAG standards. Do not use pure black/white, use the designated palette.",
+    "Do not use generic 'Inter' for headings. Must use 'Outfit'.",
+    "Mobile-first responsive design is mandatory. Hamburger menu on mobile, visible links on desktop."
+  ],
+  "instructions_to_main_agent": [
+    "Initialize React with Tailwind CSS, lucide-react, react-router-dom, and Shadcn UI components.",
+    "Configure Tailwind with the specified color palette and font families (Outfit for sans, DM Sans for body).",
+    "Build the core layout: Sticky Navbar (glassmorphism if over hero, solid otherwise) with Logo, Navigation Links, and 'Add Business' CTA.",
+    "Implement the Home page first to establish the visual language (Hero -> Categories Bento -> Premium Listings).",
+    "Ensure all mock data uses the provided media URLs. DO NOT use placeholder text for images.",
+    "Implement the 'data-testid' on all buttons, links, and cards for testing.",
+    "Build the Search Results and Place/Business Detail pages next, maintaining the clean, generously padded aesthetic.",
+    "Finally, implement the Admin Dashboard using strict grid hierarchy and Shadcn components."
+  ]
+}

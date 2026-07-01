@@ -1,0 +1,101 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: #fcfbf8;
+    color: #1a1a1a;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: "Outfit", system-ui, sans-serif;
+    letter-spacing: -0.015em;
+}
+
+@layer base {
+    :root {
+        --background: 46 35% 98%;
+        --foreground: 0 0% 10%;
+        --card: 0 0% 100%;
+        --card-foreground: 0 0% 10%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 0 0% 10%;
+        --primary: 122 35% 18%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 35 38% 64%;
+        --secondary-foreground: 0 0% 10%;
+        --muted: 40 22% 93%;
+        --muted-foreground: 0 0% 36%;
+        --accent: 40 22% 93%;
+        --accent-foreground: 0 0% 10%;
+        --destructive: 354 100% 43%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 38 27% 88%;
+        --input: 38 27% 88%;
+        --ring: 122 35% 18%;
+        --radius: 1rem;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+    }
+    ::selection {
+        background: #1E3F20;
+        color: #fff;
+    }
+}
+
+/* Custom scrollbar */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Glassmorphism */
+.glass {
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(232, 228, 219, 0.6);
+}
+
+/* Hero overlay */
+.hero-overlay {
+    background: linear-gradient(180deg, rgba(15, 30, 16, 0.45) 0%, rgba(15, 30, 16, 0.65) 100%);
+}
+
+/* Grain texture overlay */
+.grain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.7s ease-out both; }
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+
+/* Smooth scroll snapping for horizontal scrollers */
+.snap-x-mandatory { scroll-snap-type: x mandatory; }
+.snap-start { scroll-snap-align: start; }
+
+/* Image fade-in */
+img { color: transparent; }
